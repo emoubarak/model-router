@@ -1,6 +1,6 @@
 # model-router
 
-<p align="center"><img src="docs/banner.svg" alt="model-router: Your rules decide which model gets each task" width="100%"></p>
+<p align="center"><img src="docs/banner.svg" alt="model-router: Your rules decide which model gets each task" width="640"></p>
 
 [![tests](https://github.com/emoubarak/model-router/actions/workflows/tests.yml/badge.svg)](https://github.com/emoubarak/model-router/actions/workflows/tests.yml)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
@@ -11,7 +11,18 @@
 - **Any agent or endpoint.** `route` answers with JSON, `run` sends the task to a command line agent or an OpenAI-compatible endpoint.
 - **A Claude Code plugin** routes each prompt you type, and never goes below the model you picked.
 
-<p align="center"><img src="docs/route.svg" alt="model-router route: a rename gets the light level, a root cause search gets the deep level, and a picked model is never lowered" width="100%"></p>
+```text
+$ echo 'rename foo to bar' | ./model-router --config examples/config.toml route \
+    | jq -c '{level, model, effort, source}'
+{"level":"light","model":"your-small-model","effort":"low","source":"rules"}
+$ echo 'find the root cause of this deadlock' | ./model-router --config examples/config.toml route \
+    | jq -c '{level, model, effort, source}'
+{"level":"deep","model":"your-strongest-model","effort":"high","source":"rules"}
+# the same small task, from a session where you picked your-main-model
+$ echo 'rename foo to bar' | ./model-router --config examples/config.toml route --floor your-main-model \
+    | jq -c '{level, model, effort, source}'
+{"level":"light","model":"your-main-model","effort":"low","source":"rules"}
+```
 
 It is not [skill-router](https://github.com/emoubarak/skill-router), which suggests skills.
 
@@ -21,6 +32,7 @@ Linux or macOS, Python 3.11 or later, no dependencies.
 
 ```sh
 git clone https://github.com/emoubarak/model-router
+mkdir -p ~/.local/bin
 ln -s "$PWD/model-router/model-router" ~/.local/bin/model-router   # or: uv tool install ./model-router
 mkdir -p ~/.config/model-router
 cp -n model-router/examples/config.toml ~/.config/model-router/config.toml   # then put your model ids in it
