@@ -56,7 +56,8 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(build('--instance', str(self.instance), '--out', str(self.out)).returncode, 0)
         readme = self.out / 'README.md'
         self.assertFalse(readme.exists() and 'my notes' in readme.read_text(encoding='utf-8'))
-        self.assertFalse((self.out / '.gitignore').exists())
+        ignored = self.out / '.gitignore'      # the variant may have its own
+        self.assertFalse(ignored.exists() and '*.log' in ignored.read_text(encoding='utf-8'))
         self.assertEqual((self.out / 'hooks/README.md').read_text(encoding='utf-8'), 'kept')
 
     def test_check_ignores_the_header_and_reports_drift(self):
