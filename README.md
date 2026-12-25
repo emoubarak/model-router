@@ -9,7 +9,7 @@
 
 - **Your levels, in one file.** Names, model ids, effort and patterns are yours. An optional decision model takes what no rule settles.
 - **Any agent or endpoint.** `route` answers with JSON, `run` sends the task to a command line agent or an OpenAI-compatible endpoint.
-- **A Claude Code plugin** routes each prompt you type, and never goes below the model you picked.
+- **Harness adapters** route each prompt you type in Claude Code, OpenCode and Pi, and never go below the model you picked.
 
 ```text
 $ echo 'rename foo to bar' \
@@ -90,6 +90,13 @@ Code with plugin hooks modules (tested with 2.1.357). See [docs/instance.md](doc
   accept and let it move up. `/route <level>` is a choice of yours and can go lower.
 - Inside a conversation the model only moves up, because a switch writes the history to the prompt cache again.
 
+### OpenCode and Pi adapters
+
+Same contracts, other harnesses: [`adapters/opencode/`](adapters/opencode/README.md) (V2 server plugin, switches the
+session model at prompt admission) and [`adapters/pi/`](adapters/pi/README.md) (extension, switches model and thinking
+level per run, then gives the session its model back). Codex has no hook that can change the model per prompt, so it
+has no adapter; [docs/adapters.md](docs/adapters.md) gives the survey and sources.
+
 ## Configuration
 
 `~/.config/model-router/config.toml`; `MODEL_ROUTER_HOME` moves the folder, `MODEL_ROUTER_CONFIG` names the file. Keys go
@@ -127,13 +134,13 @@ A 0.1 `config.json` is converted with `model-router migrate config.json`; `tools
 
 - Owns the choice of level, model and effort, and, in the Claude Code adapter, `/route` and a cost report.
 - Leaves running the task to the engine or the harness. Does not route subagents or load skills.
-- The only hook adapter is for Claude Code. Any other harness or script uses `route` or `run`.
+- Hook adapters exist for Claude Code, OpenCode and Pi. Codex has none (no hook can set its model); any other harness or script uses `route` or `run`.
 
 ## Data sources
 
 | Data | Source | How | Why not an official API |
 |---|---|---|---|
-| Task and end of the previous reply | the caller | stdin, or the Claude Code hook | |
+| Task and end of the previous reply | the caller | stdin, or a harness hook adapter | |
 | Verdict | local rules, or the decision model of the provider you picked | local, or HTTPS | |
 | Model ids | your `[catalog]`, and models seen in sessions (`~/.local/state/model-router`) | file, command or `/models` | |
 | Cost report | local transcripts under `~/.claude/projects`, prices in `replay/prices.json` | file reads | |
@@ -151,6 +158,7 @@ works and `run` does not.
 
 ```sh
 python3 -m unittest discover -s tests
+node --test adapters/opencode/router.test.ts adapters/pi/router.test.ts
 python3 tools/build.py && claude plugin test dist/model-router
 ```
 
