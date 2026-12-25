@@ -1,11 +1,19 @@
 # model-router
 
-Send a task to the right model, by rules you write or a decision model you pick, for people who do not want to run every "rename this" on the same
-model as "redesign this". Levels, model ids, engines and the classifier are yours, and it works with any agent or harness.
+<p align="center"><img src="docs/banner.svg" alt="model-router: Your rules decide which model gets each task" width="100%"></p>
 
 [![tests](https://github.com/emoubarak/model-router/actions/workflows/tests.yml/badge.svg)](https://github.com/emoubarak/model-router/actions/workflows/tests.yml)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
-It is not [claude-skill-router](https://github.com/emoubarak/claude-skill-router), which suggests skills.
+**Send "rename this" and "redesign this" to different models, by rules you write.**
+
+- **Your levels, in one file.** Names, model ids, effort and patterns are yours. An optional decision model takes what no rule settles.
+- **Any agent or endpoint.** `route` answers with JSON, `run` sends the task to a command line agent or an OpenAI-compatible endpoint.
+- **A Claude Code plugin** routes each prompt you type, and never goes below the model you picked.
+
+<p align="center"><img src="docs/route.svg" alt="model-router route: a rename gets the light level, a root cause search gets the deep level, and a picked model is never lowered" width="100%"></p>
+
+It is not [skill-router](https://github.com/emoubarak/skill-router), which suggests skills.
 
 ## Install
 
@@ -14,11 +22,20 @@ Linux or macOS, Python 3.11 or later, no dependencies.
 ```sh
 git clone https://github.com/emoubarak/model-router
 ln -s "$PWD/model-router/model-router" ~/.local/bin/model-router   # or: uv tool install ./model-router
+mkdir -p ~/.config/model-router
+cp -n model-router/examples/config.toml ~/.config/model-router/config.toml   # then put your model ids in it
 model-router install
 model-router doctor
 ```
 
-Then fill in `~/.config/model-router/config.toml`, starting from [examples/config.toml](examples/config.toml).
+With the example config, `doctor` prints (the path is yours):
+
+```
+[ok] python: 3.14
+[ok] config: ~/.config/model-router/config.toml: light, standard, deep
+[ok] classifier: rules
+[warning] catalog: no [catalog] source: unknown ids cannot be detected
+```
 
 ## Use
 
@@ -47,7 +64,7 @@ Code with plugin hooks modules (tested with 2.1.357). See [docs/instance.md](doc
 - Your choice wins: `/model`, `/effort`, their pickers, an effort changed with the keyboard, or `--model` and `--effort`
   at launch turn routing off.
 - **Never below the model you picked.** Routing only replaces your session's model with a strictly higher one, never
-  lowers your effort, and leaves a model it cannot place alone. To save money, start sessions on the lowest model you
+  lowers your effort, and leaves a model it cannot place alone. So start sessions on the lowest model you
   accept and let it move up. `/route <level>` is a choice of yours and can go lower.
 - Inside a conversation the model only moves up, because a switch writes the history to the prompt cache again.
 
