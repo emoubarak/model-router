@@ -141,6 +141,26 @@ test("the unset variant 'default' is neither sent as effort nor applied as varia
   assert.deepEqual(switched, [{ sessionID: "s1", model: { providerID: "anthropic", id: "claude-opus" } }])
 })
 
+test("each prompt reads the latest previous reply, not the first one seen", async () => {
+  const { run, calls } = fakeRun({
+    classify: { level: "light", source: "rules", note: null },
+    apply: { level: "light", model: "anthropic/claude-sonnet", effort: "low", warnings: [] },
+  })
+  const replies = ["first reply", "second reply"]
+  const router = createOpencodeRouter({
+    run,
+    getSessionModel: async () => ({ providerID: "anthropic", id: "claude-sonnet" }),
+    getPreviousText: async () => replies.shift() ?? "",
+    switchModel: async () => {},
+    warn: () => {},
+    debug: () => {},
+  })
+  await router.onPrompt({ sessionID: "s1", prompt: { text: "rename foo" } })
+  await router.onPrompt({ sessionID: "s1", prompt: { text: "rename bar" } })
+  const classified = calls.filter(c => c.args[0] === "classify").map(c => JSON.parse(c.stdin).previous)
+  assert.deepEqual(classified, ["first reply", "second reply"])
+})
+
 test("the floor argument uses provider/id when the config writes ids that way", async () => {
   const { run, calls } = fakeRun({
     classify: { level: "deep", source: "rules", note: null },

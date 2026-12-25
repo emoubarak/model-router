@@ -155,8 +155,11 @@ export function createOpencodeRouter(deps: OpencodeDeps) {
       return
     }
     const sessionModel = await deps.getSessionModel(sessionID).catch(() => undefined)
-    if (!state.previous) {
-      state.previous = (await deps.getPreviousText(sessionID).catch(() => "")).slice(-2000)
+    // The previous reply moves on every turn: read it again for each prompt, and only fall back to the
+    // last one seen when the context cannot be read this time.
+    const fetched = (await deps.getPreviousText(sessionID).catch(() => "")).slice(-2000)
+    if (fetched) {
+      state.previous = fetched
     }
     let verdict: any
     let chosen: any
