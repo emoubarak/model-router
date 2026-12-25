@@ -49,6 +49,16 @@ class BuildTest(unittest.TestCase):
         self.assertNotIn('my-model', classify)
         self.assertFalse((self.out / 'config.json').exists())
 
+    def test_notes_of_the_instance_are_not_copied(self):
+        for name, text in (('README.md', 'my notes'), ('.gitignore', '*.log'), ('hooks/README.md', 'kept')):
+            (self.instance / name).parent.mkdir(exist_ok=True)
+            (self.instance / name).write_text(text, encoding='utf-8')
+        self.assertEqual(build('--instance', str(self.instance), '--out', str(self.out)).returncode, 0)
+        readme = self.out / 'README.md'
+        self.assertFalse(readme.exists() and 'my notes' in readme.read_text(encoding='utf-8'))
+        self.assertFalse((self.out / '.gitignore').exists())
+        self.assertEqual((self.out / 'hooks/README.md').read_text(encoding='utf-8'), 'kept')
+
     def test_check_ignores_the_header_and_reports_drift(self):
         build('--out', str(self.out))
         core = self.out / 'hooks/router-core.ts'

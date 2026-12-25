@@ -1,7 +1,7 @@
 # Your own configuration
 
-The engine is this repository. Your settings live in a folder of your own, outside it, laid over the default variant at
-build time:
+The engine is this repository. Your settings live in a folder of your own, laid over the default variant at
+build time. The clone's `instance/` folder is ignored by git, so it is a good place for them (`--instance instance`):
 
 ```
 my-router/
@@ -15,7 +15,8 @@ python3 tools/build.py --instance ~/my-router --out ~/.claude/skills/model-route
 python3 tools/build.py --instance ~/my-router --out ~/.claude/skills/model-router --check
 ```
 
-Any file of the variant can be replaced by putting a file at the same path in your folder. In `config.json`, objects are
+Any file of the variant can be replaced by putting a file at the same path in your folder, except its `README.md` and
+`.gitignore`, which stay your own notes. In `config.json`, objects are
 merged key by key; strings, numbers and lists replace the default. The config is written into the plugin when it is
 built, so rebuild after a change.
 

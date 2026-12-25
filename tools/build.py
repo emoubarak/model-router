@@ -5,7 +5,7 @@
 
 --variant   a variant folder (default: variants/default). It can live in another repository.
 --instance  your own folder, laid over the variant; its config.json is merged over the variant's settings.json.
-            Default: $MODEL_ROUTER_INSTANCE, or none.
+            Default: $MODEL_ROUTER_INSTANCE, or none. Its README.md and .gitignore are notes for you: not copied.
             Both environment defaults apply to the default variant only, never when --variant is given.
 --out       where to write the plugin. Default: $MODEL_ROUTER_OUT, or dist/<plugin name>.
 --check     write nothing; exit 1 if --out differs from what the build would write (the header line is ignored).
@@ -64,8 +64,10 @@ def configure(settings, stage, out):
 def build(variant, instance, stage, out):
     skip = shutil.ignore_patterns('__pycache__', '.git')
     shutil.copytree(variant, stage, dirs_exist_ok=True, ignore=skip)
-    if instance:
-        shutil.copytree(instance, stage, dirs_exist_ok=True, ignore=skip)
+    if instance:            # only the notes at its root stay behind, not a README.md in a subfolder
+        notes = [instance / 'README.md', instance / '.gitignore']
+        shutil.copytree(instance, stage, dirs_exist_ok=True, ignore=lambda folder, names: skip(folder, names) | {
+            n for n in names if Path(folder) / n in notes})
     name = json.loads((stage / '.claude-plugin/plugin.json').read_text(encoding='utf-8'))['name']
     settings_file, config_file = stage / 'settings.json', stage / 'config.json'
     classify = stage / 'hooks/classify.ts'
