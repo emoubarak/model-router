@@ -1,8 +1,5 @@
 # model-router
 
-> Merged into [prompt-router](https://github.com/emoubarak/prompt-router), which also picks the skills a prompt needs.
-> This repository is archived.
-
 Send a task to the right model, by rules you write or a decision model you pick, for people who do not want to run every "rename this" on the same
 model as "redesign this". Levels, model ids, engines and the classifier are yours, and it works with any agent or harness.
 
