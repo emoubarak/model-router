@@ -12,16 +12,26 @@
 - **A Claude Code plugin** routes each prompt you type, and never goes below the model you picked.
 
 ```text
-$ echo 'rename foo to bar' | ./model-router --config examples/config.toml route \
-    | jq -c '{level, model, effort, source}'
-{"level":"light","model":"your-small-model","effort":"low","source":"rules"}
-$ echo 'find the root cause of this deadlock' | ./model-router --config examples/config.toml route \
-    | jq -c '{level, model, effort, source}'
-{"level":"deep","model":"your-strongest-model","effort":"high","source":"rules"}
-# the same small task, from a session where you picked your-main-model
-$ echo 'rename foo to bar' | ./model-router --config examples/config.toml route --floor your-main-model \
-    | jq -c '{level, model, effort, source}'
-{"level":"light","model":"your-main-model","effort":"low","source":"rules"}
+$ echo 'rename foo to bar' \
+  | ./model-router \
+    --config examples/config.toml \
+    route \
+  | jq -c '{level, model}'
+{"level":"light","model":"your-small-model"}
+$ echo 'find the root cause of this deadlock' \
+  | ./model-router \
+    --config examples/config.toml \
+    route \
+  | jq -c '{level, model}'
+{"level":"deep","model":"your-strongest-model"}
+# the same small task, from a session
+# where you picked your-main-model
+$ echo 'rename foo to bar' \
+  | ./model-router \
+    --config examples/config.toml \
+    route --floor your-main-model \
+  | jq -c '{level, model}'
+{"level":"light","model":"your-main-model"}
 ```
 
 It is not [skill-router](https://github.com/emoubarak/skill-router), which suggests skills.
